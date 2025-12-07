@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Tebak Cinta Acak 💖</title>
+<style>
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(to bottom, #ffafbd, #ffc3a0, #ffdde1);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    flex-direction: column;
+    text-align: center;
+    overflow: hidden;
+}
+
+h1 {
+    color: #ff4d6d;
+    font-size: 36px;
+    margin-bottom: 30px;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+}
+
+.question {
+    font-size: 22px;
+    margin-bottom: 25px;
+    color: #ff0044;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+}
+
+#options button {
+    padding: 15px 30px;
+    font-size: 18px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(to right, #ff6a88, #ff99ac);
+    color: white;
+    cursor: pointer;
+    margin: 10px;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+#options button:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    background: linear-gradient(to right, #ff99ac, #ff6a88);
+}
+
+#options button:active {
+    transform: scale(0.95);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+#result {
+    margin-top: 25px;
+    font-weight: bold;
+    font-size: 20px;
+}
+
+#backBtn {
+    margin-top: 30px;
+    display: none;
+    padding: 15px 30px;
+    font-size: 18px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(to right, #ff4d6d, #ff85a2);
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+#backBtn:hover {
+    transform: translateY(-3px) scale(1.05);
+    background: linear-gradient(to right, #ff85a2, #ff4d6d);
+}
+
+.heart {
+    position: fixed;
+    font-size: 30px;
+    color: #ff0044;
+    animation: floatHeart 1s ease-out forwards;
+}
+
+@keyframes floatHeart {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-120px) scale(1.5); }
+}
+</style>
+</head>
+<body>
+
+<h1>Tebak Cinta Acak 💖</h1>
+<p class="question" id="question"></p>
+
+<div id="options"></div>
+<div id="result"></div>
+<button id="backBtn" onclick="goBack()">Kembali ke Halaman Awal</button>
+
+<script>
+// Bank pertanyaan 50+
+const questionBank = [
+    {question: "Apa yang membuat hati berdebar saat melihat pasangan?", options:["Senyum","Uang","Makanan","Pekerjaan"], answer:"Senyum"},
+    {question: "Apa kegiatan favorit bersama pasangan?", options:["Mengobrol","Tidur","Bekerja","Belanja"], answer:"Mengobrol"},
+    {question: "Hadiah terbaik menurut hati?", options:["Surprise kecil","Uang banyak","Barang mahal","Tidak ada"], answer:"Surprise kecil"},
+    {question: "Apa yang paling dirindukan saat berjauhan?", options:["Suara","Makanan","Cuaca","Teman"], answer:"Suara"},
+    {question: "Tanda perhatian kecil dalam cinta?", options:["Pesan singkat","Membeli barang mahal","Bertengkar","Diam saja"], answer:"Pesan singkat"},
+    {question: "Cara mengekspresikan cinta terbaik?", options:["Ucapan & tindakan","Hanya kata-kata","Memberi uang","Tidak melakukan apa-apa"], answer:"Ucapan & tindakan"},
+    {question: "Apa membuat pasangan tersenyum setiap hari?", options:["Kejutan kecil","Bekerja lembur","Mengeluh","Diam saja"], answer:"Kejutan kecil"},
+    {question: "Saat pasangan sedih, apa yang dilakukan?", options:["Mendengarkan","Marah balik","Membiarkan","Bercanda"], answer:"Mendengarkan"},
+    {question: "Apa yang menambah romantisme?", options:["Kejutan kecil","Hanya kata-kata","Menunda janji","Mengeluh"], answer:"Kejutan kecil"},
+    {question: "Kata-kata yang bikin hati meleleh?", options:["Aku sayang kamu","Aku lapar","Kerja dulu","Tidur saja"], answer:"Aku sayang kamu"},
+    {question: "Hal yang bikin hubungan harmonis?", options:["Perhatian","Diam","Bertengkar","Menunda"], answer:"Perhatian"},
+    {question: "Apa tanda cinta sejati?", options:["Setia","Hanya bilang","Memberi uang","Diam"], answer:"Setia"},
+    {question: "Kegiatan romantis di akhir pekan?", options:["Nonton bareng","Tidur sendiri","Belanja sendiri","Kerja"], answer:"Nonton bareng"},
+    {question: "Apa yang membuat pasangan jatuh cinta lagi?", options:["Perhatian kecil","Diam","Mengeluh","Bertengkar"], answer:"Perhatian kecil"},
+    {question: "Apa yang membuat hati hangat saat dikirim pesan?", options:["Pesan manis","Spam iklan","Tugas","Spam teman"], answer:"Pesan manis"},
+    {question: "Apa yang membuat pasangan tersenyum lebar?", options:["Pujian","Mengeluh","Marah","Diam"], answer:"Pujian"},
+    {question: "Apa yang membuat cinta bertahan lama?", options:["Kejujuran","Bohong","Diam","Menghindar"], answer:"Kejujuran"},
+    {question: "Apa yang membuat hati bahagia saat bersama?", options:["Tawa bersama","Diam","Mengeluh","Marah"], answer:"Tawa bersama"},
+    {question: "Apa kejutan sederhana yang menyenangkan?", options:["Memberi bunga","Diam","Marah","Mengeluh"], answer:"Memberi bunga"},
+    {question: "Apa tanda cinta tanpa kata-kata?", options:["Perhatian","Diam","Bertengkar","Menghindar"], answer:"Perhatian"},
+    {question: "Apa yang membuat kencan berkesan?", options:["Kejutan kecil","Diam","Mengeluh","Bertengkar"], answer:"Kejutan kecil"},
+    {question: "Apa yang bikin pasangan tersentuh?", options:["Ucapan manis","Mengeluh","Bertengkar","Diam"], answer:"Ucapan manis"},
+    {question: "Apa cara membuat pasangan merasa dicintai?", options:["Pelukan","Diam","Bertengkar","Mengeluh"], answer:"Pelukan"},
+    {question: "Apa hal kecil yang membuat pasangan senang?", options:["Kopi pagi","Marah","Bertengkar","Mengeluh"], answer:"Kopi pagi"},
+    {question: "Apa yang bikin pasangan teringat kita?", options:["Pesan manis","Diam","Mengeluh","Bertengkar"], answer:"Pesan manis"},
+    {question: "Apa cara membuat hubungan lebih romantis?", options:["Kejutan kecil","Mengeluh","Bertengkar","Diam"], answer:"Kejutan kecil"},
+    {question: "Apa hal menyenangkan saat bertemu pasangan?", options:["Tertawa bersama","Marah","Bertengkar","Diam"], answer:"Tertawa bersama"},
+    {question: "Apa yang bikin pasangan tersenyum setiap hari?", options:["Pujian","Marah","Bertengkar","Diam"], answer:"Pujian"},
+    {question: "Apa yang membuat hati tenang saat bersama pasangan?", options:["Pelukan","Marah","Bertengkar","Diam"], answer:"Pelukan"},
+    {question: "Apa yang bikin pasangan merasa dihargai?", options:["Perhatian","Marah","Bertengkar","Diam"], answer:"Perhatian"},
+    {question: "Apa kata manis yang bikin hati meleleh?", options:["Aku cinta kamu","Diam","Mengeluh","Bertengkar"], answer:"Aku cinta kamu"},
+    {question: "Apa yang bikin kencan terasa spesial?", options:["Surprise kecil","Mengeluh","Bertengkar","Diam"], answer:"Surprise kecil"},
+    {question: "Apa yang bikin hati berdebar di malam pertama?", options:["Tatap mata","Diam","Mengeluh","Bertengkar"], answer:"Tatap mata"},
+    {question: "Apa yang bikin pasangan tersenyum saat bangun tidur?", options:["Ucapan manis","Marah","Bertengkar","Diam"], answer:"Ucapan manis"},
+    {question: "Apa yang bikin cinta makin kuat?", options:["Kejujuran","Diam","Mengeluh","Bertengkar"], answer:"Kejujuran"},
+    {question: "Apa yang bikin pasangan merasa spesial?", options:["Hadiah kecil","Diam","Bertengkar","Mengeluh"], answer:"Hadiah kecil"},
+    {question: "Apa yang bikin hubungan tetap romantis?", options:["Perhatian","Marah","Bertengkar","Diam"], answer:"Perhatian"},
+    {question: "Apa yang bikin hati berbunga saat pasangan tersenyum?", options:["Senyum manis","Marah","Bertengkar","Diam"], answer:"Senyum manis"},
+    {question: "Apa cara mengekspresikan cinta di pesan singkat?", options:["Pesan manis","Diam","Mengeluh","Bertengkar"], answer:"Pesan manis"},
+    {question: "Apa yang bikin pasangan rindu?", options:["Perhatian","Diam","Mengeluh","Bertengkar"], answer:"Perhatian"},
+    {question: "Apa yang bikin kencan pertama berkesan?", options:["Kejutan kecil","Diam","Bertengkar","Mengeluh"], answer:"Kejutan kecil"},
+    {question: "Apa yang bikin hati meleleh saat dikatakan?", options:["Aku cinta kamu","Diam","Mengeluh","Bertengkar"], answer:"Aku cinta kamu"},
+    {question: "Apa hal manis saat bertemu pasangan?", options:["Pelukan","Diam","Mengeluh","Bertengkar"], answer:"Pelukan"},
+    {question: "Apa yang bikin pasangan tersenyum di chat?", options:["Emoji manis","Diam","Mengeluh","Bertengkar"], answer:"Emoji manis"},
+    {question: "Apa yang bikin pasangan merasa dicintai?", options:["Perhatian kecil","Diam","Mengeluh","Bertengkar"], answer:"Perhatian kecil"},
+    {question: "Apa hal romantis saat malam minggu?", options:["Nonton bareng","Diam","Mengeluh","Bertengkar"], answer:"Nonton bareng"},
+    {question: "Apa yang bikin pasangan tersentuh?", options:["Ucapan manis","Marah","Bertengkar","Diam"], answer:"Ucapan manis"},
+    {question: "Apa yang bikin hati berbunga saat bertemu?", options:["Senyum manis","Marah","Bertengkar","Diam"], answer:"Senyum manis"},
+    {question: "Apa yang bikin hubungan lebih hangat?", options:["Perhatian","Diam","Mengeluh","Bertengkar"], answer:"Perhatian"},
+    {question: "Apa yang bikin pasangan tersenyum lebar?", options:["Pujian manis","Diam","Mengeluh","Bertengkar"], answer:"Pujian manis"},
+    {question: "Apa yang bikin pasangan rindu kita?", options:["Pesan manis","Diam","Mengeluh","Bertengkar"], answer:"Pesan manis"},
+    {question: "Apa yang bikin malam bersama pasangan menyenangkan?", options:["Nonton film","Diam","Mengeluh","Bertengkar"], answer:"Nonton film"},
+    {question: "Apa yang bikin hati berbunga saat dikirim bunga?", options:["Bunga kecil","Diam","Mengeluh","Bertengkar"], answer:"Bunga kecil"},
+    {question: "Apa yang bikin pasangan tersenyum saat bangun?", options:["Ucapan manis","Diam","Mengeluh","Bertengkar"], answer:"Ucapan manis"},
+    {question: "Apa yang bikin cinta lebih romantis?", options:["Surprise kecil","Diam","Mengeluh","Bertengkar"], answer:"Surprise kecil"},
+];
+
+// Fungsi acak array
+function shuffle(array){
+    for(let i=array.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [array[i],array[j]]=[array[j],array[i]];
+    }
+    return array;
+}
+
+// Ambil 10 pertanyaan acak
+let quizShuffled = shuffle([...questionBank]).slice(0,10);
+
+let current = 0;
+let score = 0;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const resultEl = document.getElementById("result");
+const backBtn = document.getElementById("backBtn");
+
+function loadQuestion(){
+    if(current >= quizShuffled.length){
+        questionEl.textContent = "Quiz selesai! Skor kamu: "+score+"/"+quizShuffled.length+" 💖";
+        optionsEl.innerHTML="";
+        resultEl.textContent="";
+        backBtn.style.display="inline-block";
+        return;
+    }
+    const q = quizShuffled[current];
+    questionEl.textContent = q.question;
+    optionsEl.innerHTML="";
+    let optionsShuffled = shuffle([...q.options]);
+    optionsShuffled.forEach(opt=>{
+        const btn=document.createElement("button");
+        btn.textContent=opt;
+        btn.onclick=()=>checkAnswer(opt);
+        optionsEl.appendChild(btn);
+    });
+}
+
+function checkAnswer(selected){
+    const correct = quizShuffled[current].answer.toLowerCase();
+    if(selected.toLowerCase() === correct){
+        resultEl.textContent = "Benar! 💖";
+        resultEl.style.color="#28a745";
+        score++;
+        showHeart();
+    } else {
+        resultEl.textContent = "Salah! 😅";
+        resultEl.style.color="#ff0044";
+    }
+    current++;
+    setTimeout(()=>{resultEl.textContent=""; loadQuestion();},1200);
+}
+
+function showHeart(){
+    const heart=document.createElement("div");
+    heart.className="heart";
+    heart.textContent="💖";
+    heart.style.left=Math.random()*window.innerWidth+"px";
+    heart.style.top=Math.random()*(window.innerHeight-100)+"px";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),1000);
+}
+
+function goBack(){
+    window.location.href="index.html";
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
